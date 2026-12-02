@@ -1,0 +1,73 @@
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #F4F7FC;
+            color: #1C2541;
+        }
+        .gradient-text {
+            background: linear-gradient(135deg, #0078FF 0%, #00C6FF 50%, #00E5A3 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .gradient-btn {
+            background: linear-gradient(135deg, #0078FF 0%, #00C6FF 100%);
+            transition: all 0.3s ease;
+        }
+        .gradient-btn:hover {
+            box-shadow: 0 10px 25px rgba(0, 120, 255, 0.4);
+            transform: translateY(-2px);
+        }
+        .card-shadow {
+            box-shadow: 0 10px 30px rgba(11, 19, 43, 0.07);
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(14px);
+        }
+        .view-section {
+            display: none;
+            animation: fadeSlideIn 0.35s ease forwards;
+        }
+        .view-section.active {
+            display: block;
+        }
+        @keyframes fadeSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.35s cubic-bezier(0, 1, 0, 1);
+        }
+        .accordion-item.open .accordion-content {
+            max-height: 300px;
+            transition: max-height 0.35s cubic-bezier(1, 0, 1, 0);
+        }
+        .accordion-item.open .accordion-icon {
+            transform: rotate(180deg);
+        }
+        :focus-visible {
+            outline: 3px solid #1452a0;
+            outline-offset: 3px;
+            box-shadow: 0 0 0 2px #fff;
+        }
+        [role="dialog"] {
+            overflow-y: auto;
+        }
+        [role="dialog"] > div {
+            max-height: calc(100dvh - 2rem);
+            overflow: auto;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+        }

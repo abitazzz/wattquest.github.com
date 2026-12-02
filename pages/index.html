@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WattQuest - Energía Inteligente | Plataforma Interactiva</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            blue: '#0078FF',
+                            cyan: '#00C6FF',
+                            teal: '#00E5A3',
+                            navy: '#0B132B',
+                            dark: '#1C2541'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body class="antialiased min-h-screen flex flex-col justify-between">
+
+    <!-- NOTIFICACIÓN FLOTANTE (TOAST) -->
+    <div id="simulation-status" class="sr-only" role="status" aria-atomic="true"></div>
+    <div id="toast-notification" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 translate-y-4 opacity-0">
+        <div class="bg-brand-navy text-white px-5 py-3.5 rounded-2xl shadow-xl border border-slate-700 flex items-center space-x-3 text-xs font-semibold">
+            <div class="w-7 h-7 rounded-full bg-brand-teal/20 text-brand-teal flex items-center justify-center">
+                <i class="fa-solid fa-check"></i>
+            </div>
+            <span id="toast-message"></span>
+        </div>
+    </div>
+
+    <!-- HEADER / NAVEGACIÓN ÚNICA -->
+    <header class="sticky top-0 z-40 glass-panel border-b border-blue-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <!-- LOGO (Vuelve a Inicio) -->
+            <a href="#inicio" onclick="navigateTo('inicio'); return false;" class="flex items-center space-x-3 group">
+                <div class="w-10 h-10 rounded-full gradient-btn flex items-center justify-center text-white font-extrabold text-xl shadow-lg shadow-blue-500/30">
+                    W
+                </div>
+                <div>
+                    <span class="font-extrabold text-xl text-brand-navy tracking-tight block leading-none">Watt<span class="text-brand-cyan">Quest</span></span>
+                    <span class="text-[10px] text-emerald-600 font-bold uppercase tracking-wider">Energía Inteligente</span>
+                </div>
+            </a>
+
+            <!-- MENÚ DE NAVEGACIÓN ÚNICO (DESKTOP) -->
+            <nav class="hidden lg:flex items-center space-x-7 text-sm font-semibold text-slate-600">
+                <button onclick="navigateTo('inicio')" id="nav-inicio" class="nav-link py-2 border-b-2 border-brand-blue text-brand-blue font-bold transition">Inicio</button>
+                <button onclick="navigateTo('simulador')" id="nav-simulador" class="nav-link py-2 border-b-2 border-transparent hover:text-brand-blue transition">Simulador Interactivo</button>
+                <button onclick="navigateTo('quienes')" id="nav-quienes" class="nav-link py-2 border-b-2 border-transparent hover:text-brand-blue transition">¿Quiénes Somos?</button>
+                <button onclick="navigateTo('deque')" id="nav-deque" class="nav-link py-2 border-b-2 border-transparent hover:text-brand-blue transition">¿De qué Trata?</button>
+                <button onclick="navigateTo('faq')" id="nav-faq" class="nav-link py-2 border-b-2 border-transparent hover:text-brand-blue transition">Preguntas Frecuentes</button>
+            </nav>
+
+            <!-- ACCIONES DERECHA + BOTÓN MENÚ MÓVIL -->
+            <div class="flex items-center space-x-3">
+                <button onclick="openModal('modal-demo')" class="hidden sm:inline-flex items-center gradient-btn text-white font-bold text-xs uppercase tracking-wider px-5 py-3 rounded-full shadow-md">
+                    <i class="fa-solid fa-microchip mr-1.5"></i>Probar solicitud del kit
+                </button>
+                <button onclick="toggleMobileMenu()" id="mobile-menu-toggle" aria-label="Menú de navegación" aria-controls="mobile-menu" aria-expanded="false" class="lg:hidden p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-brand-navy transition">
+                    <i id="mobile-menu-icon" class="fa-solid fa-bars text-lg"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- MENÚ DESPLEGABLE MÓVIL -->
+        <div id="mobile-menu" class="hidden lg:hidden bg-white border-t border-slate-100 px-4 pt-3 pb-5 space-y-1 shadow-lg">
+            <button onclick="navigateTo('inicio')" id="mob-nav-inicio" class="mob-nav-link w-full text-left px-4 py-3 rounded-xl text-sm font-bold bg-blue-50 text-brand-blue">Inicio</button>
+            <button onclick="navigateTo('simulador')" id="mob-nav-simulador" class="mob-nav-link w-full text-left px-4 py-3 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-50">Simulador Interactivo</button>
+            <button onclick="navigateTo('quienes')" id="mob-nav-quienes" class="mob-nav-link w-full text-left px-4 py-3 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-50">¿Quiénes Somos?</button>
+            <button onclick="navigateTo('deque')" id="mob-nav-deque" class="mob-nav-link w-full text-left px-4 py-3 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-50">¿De qué Trata?</button>
+            <button onclick="navigateTo('faq')" id="mob-nav-faq" class="mob-nav-link w-full text-left px-4 py-3 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-50">Preguntas Frecuentes</button>
+            <div class="pt-2">
+                <button onclick="openModal('modal-demo', document.getElementById('mobile-menu-toggle')); toggleMobileMenu();" class="w-full gradient-btn text-white font-bold text-xs uppercase tracking-wider py-3.5 rounded-xl shadow-md">
+                    Probar solicitud del kit
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTENIDO PRINCIPAL (VISTAS EXCLUSIVAS POR SECCIÓN) -->
+    <main class="w-full flex-grow">
+
+        <!-- BARRA CONTEXTUAL DE REGRESO Y UBICACIÓN ACTUAL (VISIBLE EN VISTAS SECUNDARIAS) -->
+        <div id="contextual-back-bar" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+            <div class="bg-white/95 backdrop-blur-md border border-slate-200/80 rounded-2xl px-4 py-3 shadow-sm flex flex-wrap items-center justify-between gap-3">
+                <button onclick="goBackSection()" id="btn-back-section" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-brand-navy hover:bg-brand-blue text-white font-bold text-xs shadow-sm transition cursor-pointer">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    <span id="back-button-label">Volver a Inicio</span>
+                </button>
+
+                <!-- INDICADOR DE SECCIÓN ACTUAL -->
+                <div aria-label="Ubicación actual" class="flex items-center gap-2 text-xs font-semibold text-slate-400">
+                    <span>Sección actual:</span>
+                    <span id="breadcrumb-current-section" class="font-extrabold text-brand-navy">Simulador Interactivo</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- VISTA 1: INICIO (PORTADA CON IMÁGENES Y RESUMEN DINÁMICO) -->
+        <!-- ========================================================= -->
+        <section id="view-inicio" class="view-section active">
+            
+            <!-- HERO CON IMAGEN DE EFICIENCIA ENERGÉTICA DE FONDO -->
+            <div class="relative overflow-hidden bg-brand-navy text-white">
+                <img src="https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?auto=format&fit=crop&w=1920&q=80" 
+                     onerror="this.src='https://placehold.co/1920x900/0B132B/00E5A3?text=Eficiencia+Energetica+WattQuest'"
+                     alt="Iluminación eficiente y gestión inteligente de energía" 
+                     class="absolute inset-0 w-full h-full object-cover object-center opacity-35">
+                <div class="absolute inset-0 bg-gradient-to-r from-brand-navy/95 via-brand-navy/85 to-brand-navy/55"></div>
+
+                <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-20">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+                        
+                        <!-- TEXTO PRINCIPAL DEL HERO -->
+                        <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
+                            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-brand-teal/15 border border-brand-teal/40 text-brand-teal text-xs font-bold uppercase tracking-wider">
+                                <span class="w-2 h-2 rounded-full bg-brand-teal animate-pulse"></span>
+                                <span>Plataforma IoT de Eficiencia Energética</span>
+                            </div>
+
+                            <h1 class="text-4xl sm:text-5xl lg:text-[52px] font-black leading-tight tracking-tight">
+                                Conoce tu energía, <span class="gradient-text">decide cuánto ahorrar en tu hogar.</span>
+                            </h1>
+
+                            <p class="text-slate-300 text-base sm:text-lg leading-relaxed max-w-2xl mx-auto lg:mx-0">
+                                Visualiza en tiempo real cuánto consume cada ambiente de tu casa en <strong>kWh y Soles (S/)</strong>. Toma el control de tus electrodomésticos, detecta fugas de consumo fantasma y optimiza tu recibo mensual.
+                            </p>
+
+                            <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-2">
+                                <button onclick="navigateTo('simulador')" class="gradient-btn text-white font-bold text-sm px-8 py-4 rounded-full shadow-lg w-full sm:w-auto flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-sliders"></i>
+                                    <span>Ir al Simulador</span>
+                                </button>
+                                <button onclick="openModal('modal-demo')" class="bg-white/10 hover:bg-white/20 backdrop-blur-md text-white border border-white/25 font-bold text-sm px-7 py-4 rounded-full transition w-full sm:w-auto flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-microchip text-brand-cyan"></i>
+                                    <span>Probar solicitud del kit</span>
+                                </button>
+                            </div>
+
+                            <!-- INDICADORES DESTACADOS -->
+                            <div class="grid grid-cols-3 gap-4 pt-4 border-t border-white/15 max-w-lg mx-auto lg:mx-0">
+                                <div>
+                                    <span class="text-2xl font-black text-brand-teal block">kWh</span>
+                                    <span class="text-[11px] text-slate-300">Consumo estimado</span>
+                                </div>
+                                <div>
+                                    <span class="text-2xl font-black text-brand-cyan block">S/</span>
+                                    <span class="text-[11px] text-slate-300">Costo estimado</span>
+                                </div>
+                                <div>
+                                    <span id="hero-tariff-display" class="text-2xl font-black text-white block">S/ 0.68</span>
+                                    <span class="text-[11px] text-slate-300">Tarifa por kWh</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- WIDGET INTERACTIVO RÁPIDO EN PORTADA -->
+                        <div class="lg:col-span-5">
+                            <div class="bg-white text-brand-navy p-6 sm:p-7 rounded-3xl shadow-2xl border border-slate-100 space-y-5">
+                                <div class="flex justify-between items-center border-b border-slate-100 pb-3.5">
+                                    <div class="flex items-center space-x-2">
+                                        <div class="w-8 h-8 rounded-xl bg-blue-50 text-brand-blue flex items-center justify-center">
+                                            <i class="fa-solid fa-bolt"></i>
+                                        </div>
+                                        <div>
+                                            <span class="font-bold text-sm block leading-none">Monitor Rápido del Hogar</span>
+                                            <span class="text-[11px] text-slate-400">Prueba cambiar el perfil de consumo</span>
+                                        </div>
+                                    </div>
+                                    <span class="text-[11px] bg-emerald-100 text-emerald-700 font-bold px-2.5 py-1 rounded-full">En Vivo</span>
+                                </div>
+
+                                <!-- SELECTOR INTERACTIVO DE ESCENARIO -->
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-400 uppercase mb-2">Selecciona escenario de prueba</label>
+                                    <div class="grid grid-cols-3 gap-2">
+                                        <button onclick="applyQuickPreset('normal')" id="preset-normal" class="preset-btn py-2.5 px-2 rounded-xl text-xs font-bold border border-brand-blue bg-blue-50 text-brand-blue transition">
+                                            Uso Habitual
+                                        </button>
+                                        <button onclick="applyQuickPreset('eco')" id="preset-eco" class="preset-btn py-2.5 px-2 rounded-xl text-xs font-bold border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 transition">
+                                            Modo Ahorro
+                                        </button>
+                                        <button onclick="applyQuickPreset('alto')" id="preset-alto" class="preset-btn py-2.5 px-2 rounded-xl text-xs font-bold border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 transition">
+                                            Hora Punta
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- MÉTRICAS EN TIEMPO REAL -->
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div class="p-4 rounded-2xl bg-brand-navy text-white">
+                                        <span class="text-[11px] text-slate-400 font-semibold uppercase block">Proyección Mes</span>
+                                        <div id="home-monthly-soles" class="text-2xl font-black text-brand-teal mt-1">S/ 0.00</div>
+                                        <span id="home-monthly-kwh" class="text-xs text-slate-300">0 kWh / mes</span>
+                                    </div>
+                                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                                        <span class="text-[11px] text-slate-500 font-semibold uppercase block">Fuga Fantasma Activa</span>
+                                        <div id="home-vampire-soles" class="text-2xl font-black text-amber-500 mt-1">S/ 0.00</div>
+                                        <span id="home-active-devices" class="text-xs text-slate-500">0 equipos activos</span>
+                                    </div>
+                                </div>
+
+                                <button onclick="navigateTo('simulador')" class="w-full py-3.5 gradient-btn text-white font-bold text-xs uppercase tracking-wider rounded-xl shadow-md flex items-center justify-center gap-2">
+                                    <span>Personalizar Equipos por Habitación</span>
+                                    <i class="fa-solid fa-arrow-right"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECCIÓN DE TARJETAS VISUALES CON IMÁGENES DE REFERENCIA -->
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-10">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
+                    <div>
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-brand-blue">Experiencia WattQuest</span>
+                        <h2 class="text-3xl font-black text-brand-navy mt-1">Control inteligente para cada espacio de tu vida</h2>
+                    </div>
+                    <button onclick="navigateTo('deque')" class="text-sm font-bold text-brand-blue hover:underline flex items-center gap-1.5">
+                        <span>Conocer cómo funciona el sistema</span>
+                        <i class="fa-solid fa-chevron-right text-xs"></i>
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-7">
+                    <!-- TARJETA 1: HOGAR INTELIGENTE -->
+                    <div class="bg-white rounded-3xl overflow-hidden border border-slate-100 card-shadow group flex flex-col justify-between">
+                        <div>
+                            <div class="relative h-48 overflow-hidden">
+                                <img src="https://images.unsplash.com/photo-1558002038-1055907df827?auto=format&fit=crop&w=800&q=80" 
+                                     onerror="this.src='https://placehold.co/800x500/0078FF/FFFFFF?text=Hogar+Conectado+IoT'"
+                                     alt="Sala moderna con dispositivos conectados" 
+                                     class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                                <span class="absolute top-3 left-3 bg-brand-navy/85 backdrop-blur-sm text-white text-[11px] font-bold px-3 py-1 rounded-full">
+                                    <i class="fa-solid fa-house-signal text-brand-cyan mr-1"></i> Hogar Conectado
+                                </span>
+                            </div>
+                            <div class="p-6 space-y-2">
+                                <h3 class="text-lg font-extrabold text-brand-navy">Control por Ambientes</h3>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    Organiza tu consumo entre Cocina, Sala, Dormitorio y Oficina. Identifica qué habitación demanda más energía durante el día.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="px-6 pb-6">
+                            <button onclick="navigateTo('simulador')" class="w-full py-2.5 bg-slate-50 hover:bg-blue-50 text-brand-navy hover:text-brand-blue font-bold text-xs rounded-xl border border-slate-200 transition">
+                                Explorar Ambientes
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- TARJETA 2: MONITOREO EN TIEMPO REAL -->
+                    <div class="bg-white rounded-3xl overflow-hidden border border-slate-100 card-shadow group flex flex-col justify-between">
+                        <div>
+                            <div class="relative h-48 overflow-hidden">
+                                <img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=800&q=80" 
+                                     onerror="this.src='https://placehold.co/800x500/00C6FF/FFFFFF?text=Monitoreo+en+Soles'"
+                                     alt="Análisis de consumo eléctrico y ahorro" 
+                                     class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                                <span class="absolute top-3 left-3 bg-brand-navy/85 backdrop-blur-sm text-white text-[11px] font-bold px-3 py-1 rounded-full">
+                                    <i class="fa-solid fa-coins text-brand-teal mr-1"></i> Conversión a Soles
+                                </span>
+                            </div>
+                            <div class="p-6 space-y-2">
+                                <h3 class="text-lg font-extrabold text-brand-navy">Métricas Claras en S/ y kWh</h3>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    Olvídate de facturas sorpresivas. Traducimos los Watts de cada artefacto a Soles reales proyectados a fin de mes.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="px-6 pb-6">
+                            <button onclick="navigateTo('simulador')" class="w-full py-2.5 bg-slate-50 hover:bg-blue-50 text-brand-navy hover:text-brand-blue font-bold text-xs rounded-xl border border-slate-200 transition">
+                                Calcular mi Consumo
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- TARJETA 3: AHORRO FAMILIAR -->
+                    <div class="bg-white rounded-3xl overflow-hidden border border-slate-100 card-shadow group flex flex-col justify-between">
+                        <div>
+                            <div class="relative h-48 overflow-hidden">
+                                <img src="https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=800&q=80" 
+                                     onerror="this.src='https://placehold.co/800x500/00E5A3/0B132B?text=Ahorro+Familiar'"
+                                     alt="Familia disfrutando de un hogar eficiente y sostenible" 
+                                     class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                                <span class="absolute top-3 left-3 bg-brand-navy/85 backdrop-blur-sm text-white text-[11px] font-bold px-3 py-1 rounded-full">
+                                    <i class="fa-solid fa-leaf text-emerald-400 mr-1"></i> Hábitos Sostenibles
+                                </span>
+                            </div>
+                            <div class="p-6 space-y-2">
+                                <h3 class="text-lg font-extrabold text-brand-navy">Elimina el Consumo Fantasma</h3>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    Detecta televisores, consolas y cargadores que siguen gastando electricidad estando apagados y desconéctalos al instante.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="px-6 pb-6">
+                            <button onclick="navigateTo('faq')" class="w-full py-2.5 bg-slate-50 hover:bg-blue-50 text-brand-navy hover:text-brand-blue font-bold text-xs rounded-xl border border-slate-200 transition">
+                                Resolver Dudas
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- VISTA 2: SIMULADOR INTERACTIVO (EXCLUSIVO AL HACER CLIC)  -->
+        <!-- ========================================================= -->
+        <section id="view-simulador" class="view-section max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-10 space-y-6">
+            
+            <!-- CABECERA DEL SIMULADOR CON RESUMEN EN VIVO -->
+            <div class="bg-brand-navy text-white p-6 sm:p-8 rounded-3xl shadow-xl relative overflow-hidden">
+                <img src="https://images.unsplash.com/photo-1558002038-1055907df827?auto=format&fit=crop&w=1400&q=80" 
+                     onerror="this.style.display='none'"
+                     alt="Fondo hogar inteligente" 
+                     class="absolute inset-0 w-full h-full object-cover opacity-15">
+                <div class="relative flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
+                    <div class="space-y-1.5">
+                        <span class="text-xs font-bold uppercase tracking-wider text-brand-cyan">Panel de Gestión Energética</span>
+                        <h1 class="text-2xl sm:text-3xl font-black">Simulador Interactivo del Hogar</h1>
+                        <p class="text-xs sm:text-sm text-slate-300 max-w-xl">
+                            Navega entre habitaciones, ajusta horas, tarifa, recargo por hora punta o modos de operación, y compara tu ahorro frente a una línea base.
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 w-full lg:w-auto">
+                        <div class="bg-white/10 backdrop-blur-md border border-white/15 px-4 py-3 rounded-2xl">
+                            <span class="text-[10px] text-slate-300 uppercase font-bold block">Gasto Mensual</span>
+                            <span id="sim-monthly-soles" class="text-xl font-black text-brand-teal">S/ 0.00</span>
+                            <span id="sim-monthly-kwh" class="text-[11px] text-slate-300 block">0 kWh</span>
+                        </div>
+                        <div class="bg-white/10 backdrop-blur-md border border-white/15 px-4 py-3 rounded-2xl">
+                            <span class="text-[10px] text-slate-300 uppercase font-bold block">Fuga Fantasma</span>
+                            <span id="sim-vampire-soles" class="text-xl font-black text-amber-400">S/ 0.00</span>
+                            <span id="sim-active-devices" class="text-[11px] text-slate-300 block">0 activos</span>
+                        </div>
+                        <div class="col-span-2 sm:col-span-1 bg-white/10 backdrop-blur-md border border-white/15 px-4 py-3 rounded-2xl flex flex-col justify-center">
+                            <span class="text-[10px] text-slate-300 uppercase font-bold block">Estado Meta</span>
+                            <span id="sim-budget-status" class="text-xs font-extrabold text-emerald-400 mt-1">Dentro del límite</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MÓDULO 1: BARRA DE PRESUPUESTO Y ACCIONES RÁPIDAS -->
+            <div class="bg-white p-6 rounded-3xl border border-slate-100 card-shadow flex flex-col lg:flex-row justify-between items-center gap-6">
+                <div class="w-full lg:w-1/2 space-y-2">
+                    <div class="flex justify-between items-center">
+                        <label for="budget-slider" class="text-xs font-extrabold uppercase text-brand-navy tracking-wider">
+                            <i class="fa-solid fa-wallet text-brand-blue mr-1.5"></i>Define tu presupuesto mensual máximo:
+                        </label>
+                        <span id="budget-value-display" class="text-sm font-black text-brand-blue bg-blue-50 px-3 py-1 rounded-lg">S/ 120.00</span>
+                    </div>
+                    <input type="range" id="budget-slider" min="40" max="400" step="5" value="120" oninput="updateBudget(this.value)" class="w-full accent-brand-blue cursor-pointer">
+                    <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                        <div id="sim-budget-bar" class="bg-emerald-500 h-full transition-all duration-300" style="width: 50%"></div>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2.5 w-full lg:w-auto justify-end">
+                    <button id="btn-kill-vampire" onclick="eliminateVampirePower()" class="px-4 py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs shadow-sm transition flex items-center gap-2">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        <span>Cortar Fantasma (<span id="vampire-count">0</span>)</span>
+                    </button>
+                    <button onclick="applyEcoModeToAll()" class="px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm transition flex items-center gap-2">
+                        <i class="fa-solid fa-leaf"></i>
+                        <span>Modo Eco (-20%)</span>
+                    </button>
+                    <button onclick="openModal('modal-add-device')" class="px-4 py-3 rounded-xl gradient-btn text-white font-bold text-xs shadow-sm flex items-center gap-2">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>Agregar Equipo</span>
+                    </button>
+                    <button onclick="resetSimulation()" class="px-3.5 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs transition" title="Reiniciar valores" aria-label="Reiniciar simulación">
+                        <i class="fa-solid fa-rotate-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- MÓDULO 2: PARÁMETROS TARIFARIOS, HORA PUNTA Y COMPARADOR DE AHORRO -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- CONTROLES DE TARIFA Y HORARIO -->
+                <div class="lg:col-span-7 bg-white p-6 rounded-3xl border border-slate-100 card-shadow space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                        <h3 class="font-bold text-sm text-brand-navy flex items-center gap-2">
+                            <i class="fa-solid fa-sliders text-brand-blue"></i> Parámetros de Facturación y Hora Punta
+                        </h3>
+                        <span class="text-[11px] font-bold text-slate-400">Ajuste en tiempo real</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+                        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-1.5">
+                            <div class="flex justify-between font-bold text-slate-700">
+                                <label for="tariff-slider">Tarifa (S/ kWh)</label>
+                                <span id="tariff-value-display" class="text-brand-blue font-extrabold">S/ 0.68</span>
+                            </div>
+                            <input type="range" id="tariff-slider" min="0.40" max="1.30" step="0.02" value="0.68" oninput="updateTariff(this.value)" class="w-full accent-brand-blue cursor-pointer">
+                            <span class="text-[10px] text-slate-400 block">Residencial / Comercial</span>
+                        </div>
+
+                        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-1.5">
+                            <div class="flex justify-between font-bold text-slate-700">
+                                <label for="days-select">Ciclo Mensual</label>
+                                <span id="days-value-display" class="text-brand-blue font-extrabold">30 días</span>
+                            </div>
+                            <select id="days-select" onchange="updateBillingDays(this.value)" class="w-full p-2 rounded-xl bg-white border border-slate-200 font-bold text-slate-700">
+                                <option value="28">28 días</option>
+                                <option value="30" selected>30 días</option>
+                                <option value="31">31 días</option>
+                            </select>
+                            <span class="text-[10px] text-slate-400 block">Proyección del recibo</span>
+                        </div>
+
+                        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-1.5">
+                            <div class="flex justify-between font-bold text-slate-700">
+                                <label for="peak-slider">Recargo Hora Punta</label>
+                                <span id="peak-value-display" class="text-amber-600 font-extrabold">+0%</span>
+                            </div>
+                            <input type="range" id="peak-slider" min="0" max="50" step="5" value="0" oninput="updatePeakSurcharge(this.value)" class="w-full accent-amber-500 cursor-pointer">
+                            <span class="text-[10px] text-slate-400 block">Aplica a equipos encendidos</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- COMPARADOR DE AHORRO VS LÍNEA BASE -->
+                <div class="lg:col-span-5 bg-white p-6 rounded-3xl border border-slate-100 card-shadow flex flex-col justify-between space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                        <h3 class="font-bold text-sm text-brand-navy flex items-center gap-2">
+                            <i class="fa-solid fa-scale-balanced text-brand-teal"></i> Comparador de Ahorro
+                        </h3>
+                        <button onclick="saveBaselineSnapshot()" class="text-[11px] font-bold text-brand-blue hover:bg-blue-50 px-2.5 py-1 rounded-lg border border-blue-100 transition">
+                            <i class="fa-solid fa-bookmark mr-1"></i>Fijar Base
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2 text-center">
+                        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-100">
+                            <span class="text-[10px] font-bold text-slate-400 uppercase block">Base Fijada</span>
+                            <span id="baseline-soles-display" class="text-sm font-black text-slate-700 mt-1 block">S/ 0.00</span>
+                        </div>
+                        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-100">
+                            <span class="text-[10px] font-bold text-slate-400 uppercase block">Actual</span>
+                            <span id="compare-current-soles" class="text-sm font-black text-brand-navy mt-1 block">S/ 0.00</span>
+                        </div>
+                        <div id="compare-diff-card" class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200">
+                            <span class="text-[10px] font-bold text-emerald-700 uppercase block">Diferencia</span>
+                            <span id="compare-diff-soles" class="text-sm font-black text-emerald-700 mt-1 block">S/ 0.00</span>
+                        </div>
+                    </div>
+
+                    <p id="compare-summary-text" class="text-[11px] text-slate-500">
+                        Modifica equipos o presiona <strong>Cortar Fantasma</strong> para ver cuánto reduces frente a tu base.
+                    </p>
+                </div>
+            </div>
+
+            <!-- NAVEGACIÓN POR AMBIENTES Y TARJETAS DE EQUIPOS -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                
+                <!-- SIDEBAR DE AMBIENTES + DISTRIBUCIÓN VISUAL -->
+                <div class="lg:col-span-4 bg-white p-6 rounded-3xl border border-slate-100 card-shadow space-y-5 h-fit">
+                    <h3 class="font-bold text-base text-brand-navy border-b border-slate-100 pb-3">
+                        <i class="fa-solid fa-compass text-brand-cyan mr-2"></i>Ambientes del Hogar
+                    </h3>
+                    <div id="rooms-nav-list" class="space-y-2">
+                        <!-- Renderizado dinámicamente por JS -->
+                    </div>
+
+                    <!-- MÓDULO 3: BARRAS DE PESO POR AMBIENTE -->
+                    <div class="pt-3 border-t border-slate-100 space-y-3">
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 block">Peso en tu Recibo por Zona</span>
+                        <div id="room-distribution-bars" class="space-y-2.5 text-xs">
+                            <!-- Renderizado dinámicamente por JS -->
+                        </div>
+                    </div>
+
+                    <!-- ASISTENTE INTELIGENTE -->
+                    <div id="smart-coach-box" class="p-4 rounded-2xl bg-blue-50/80 border border-blue-100 text-xs space-y-1.5">
+                        <div class="font-bold text-brand-blue flex items-center gap-1.5">
+                            <i class="fa-solid fa-robot"></i> Recomendación WattQuest
+                        </div>
+                        <p id="smart-coach-text" class="text-slate-600 leading-relaxed">
+                            Selecciona cualquier ambiente para encender, apagar, cambiar de modo o ajustar las horas de uso de cada equipo.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- PANEL DE CONTROL DE DISPOSITIVOS DEL AMBIENTE -->
+                <div class="lg:col-span-8 bg-white p-6 rounded-3xl border border-slate-100 card-shadow space-y-5">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b border-slate-100 pb-4">
+                        <div>
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-brand-blue">Ambiente Seleccionado</span>
+                            <h2 id="current-room-title" class="text-2xl font-extrabold text-brand-navy">Todos los Ambientes</h2>
+                        </div>
+                        <div class="text-left sm:text-right bg-slate-50 px-4 py-2 rounded-2xl border border-slate-100">
+                            <span class="text-[11px] text-slate-400 font-bold block">Subtotal Ambiente</span>
+                            <span id="current-room-cost" class="text-lg font-black text-brand-navy">S/ 0.00 / mes</span>
+                        </div>
+                    </div>
+
+                    <!-- LISTA INTERACTIVA DE ELECTRODOMÉSTICOS -->
+                    <div id="devices-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Renderizado dinámicamente por JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- VISTA 3: ¿QUIÉNES SOMOS? (EXCLUSIVO AL HACER CLIC)         -->
+        <!-- ========================================================= -->
+        <section id="view-quienes" class="view-section max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-12 space-y-8">
+            <div class="bg-white rounded-3xl border border-slate-100 card-shadow overflow-hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-12">
+                    <div class="lg:col-span-7 p-8 sm:p-10 space-y-5 flex flex-col justify-center">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-brand-blue">Nuestra Identidad</span>
+                        <h1 class="text-3xl sm:text-4xl font-black text-brand-navy">¿Quiénes Somos?</h1>
+                        <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                            En <strong>WattQuest</strong> somos una iniciativa tecnológica dedicada al desarrollo de soluciones IoT y software inteligente para la optimización y eficiencia energética doméstica y corporativa en el Perú.
+                        </p>
+                        <p class="text-slate-600 text-sm leading-relaxed">
+                            Creemos que el ahorro real comienza cuando las personas entienden exactamente qué aparatos consumen más energía en su día a día y cuánto representa eso en Soles.
+                        </p>
+                        <div class="pt-2">
+                            <button onclick="navigateTo('simulador')" class="gradient-btn text-white font-bold text-xs uppercase tracking-wider px-6 py-3.5 rounded-full shadow-md">
+                                Probar nuestra plataforma
+                            </button>
+                        </div>
+                    </div>
+                    <div class="lg:col-span-5 relative min-h-[260px]">
+                        <img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=900&q=80" 
+                             onerror="this.src='https://placehold.co/900x700/0078FF/FFFFFF?text=Equipo+WattQuest'"
+                             alt="Personas colaborando en una mesa de trabajo" 
+                             class="w-full h-full object-cover">
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-white p-7 rounded-3xl border border-slate-100 card-shadow space-y-3">
+                    <div class="w-12 h-12 rounded-2xl bg-brand-blue text-white flex items-center justify-center text-xl font-bold">
+                        <i class="fa-solid fa-bullseye"></i>
+                    </div>
+                    <h3 class="text-lg font-extrabold text-brand-navy">Misión</h3>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        Empoderar a las familias y oficinas mediante visibilidad total de sus consumos eléctricos en tiempo real para transformar sus hábitos cotidianos.
+                    </p>
+                </div>
+
+                <div class="bg-white p-7 rounded-3xl border border-slate-100 card-shadow space-y-3">
+                    <div class="w-12 h-12 rounded-2xl bg-emerald-500 text-white flex items-center justify-center text-xl font-bold">
+                        <i class="fa-solid fa-eye"></i>
+                    </div>
+                    <h3 class="text-lg font-extrabold text-brand-navy">Visión</h3>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        Convertirnos en la plataforma referente de gestión eco-inteligente de energía en Latinoamérica, impulsando hogares sostenibles y reduciendo la huella de carbono.
+                    </p>
+                </div>
+
+                <div class="bg-white p-7 rounded-3xl border border-slate-100 card-shadow space-y-3">
+                    <div class="w-12 h-12 rounded-2xl bg-brand-cyan text-white flex items-center justify-center text-xl font-bold">
+                        <i class="fa-solid fa-user-shield"></i>
+                    </div>
+                    <h3 class="text-lg font-extrabold text-brand-navy">Compromiso</h3>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        Brindar tecnología accesible, segura y fácil de instalar que genere un retorno de inversión tangible desde el primer recibo mensual.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- VISTA 4: ¿DE QUÉ TRATA? (EXCLUSIVO AL HACER CLIC)          -->
+        <!-- ========================================================= -->
+        <section id="view-deque" class="view-section max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-12 space-y-8">
+            <div class="bg-white p-8 sm:p-10 rounded-3xl border border-slate-100 card-shadow space-y-6">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <div class="lg:col-span-7 space-y-4">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-brand-blue">Ecosistema IoT</span>
+                        <h1 class="text-3xl sm:text-4xl font-black text-brand-navy">¿De qué Trata WattQuest?</h1>
+                        <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                            WattQuest es un sistema integral que combina sensores inteligentes de medición eléctrica con un panel interactivo en la nube, permitiéndote tomar decisiones informadas sobre cada artefacto de tu hogar.
+                        </p>
+                    </div>
+                    <div class="lg:col-span-5">
+                        <img src="https://images.unsplash.com/photo-1558346490-a72e53ae2d4f?auto=format&fit=crop&w=800&q=80" 
+                             onerror="this.src='https://placehold.co/800x450/0B132B/00E5A3?text=Sensores+IoT+WattQuest'"
+                             alt="Tecnología IoT para monitoreo energético" 
+                             class="w-full h-52 object-cover rounded-2xl shadow-md">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 pt-4">
+                    <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200/70 hover:border-brand-blue transition space-y-2">
+                        <span class="text-xs font-extrabold text-brand-blue uppercase tracking-wider block">01. Conexión</span>
+                        <h4 class="font-bold text-brand-navy text-base">Vinculación IoT</h4>
+                        <p class="text-xs text-slate-600 leading-relaxed">Conecta tus equipos mediante enchufes inteligentes Wi-Fi en menos de 1 minuto sin obras eléctricas.</p>
+                    </div>
+                    <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200/70 hover:border-brand-blue transition space-y-2">
+                        <span class="text-xs font-extrabold text-brand-blue uppercase tracking-wider block">02. Lectura</span>
+                        <h4 class="font-bold text-brand-navy text-base">Conversión a Soles (S/)</h4>
+                        <p class="text-xs text-slate-600 leading-relaxed">Traduce automáticamente los Watts y kWh consumidos a dinero real proyectado por día y por mes.</p>
+                    </div>
+                    <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200/70 hover:border-brand-blue transition space-y-2">
+                        <span class="text-xs font-extrabold text-brand-blue uppercase tracking-wider block">03. Alertas</span>
+                        <h4 class="font-bold text-brand-navy text-base">Detección de Consumo Fantasma</h4>
+                        <p class="text-xs text-slate-600 leading-relaxed">Identifica televisores, microondas o cargadores en standby que siguen consumiendo energía sin usarse.</p>
+                    </div>
+                    <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200/70 hover:border-brand-blue transition space-y-2">
+                        <span class="text-xs font-extrabold text-brand-blue uppercase tracking-wider block">04. Organización</span>
+                        <h4 class="font-bold text-brand-navy text-base">Gestión por Ambientes</h4>
+                        <p class="text-xs text-slate-600 leading-relaxed">Divide y compara el gasto energético entre Cocina, Sala, Oficina y Dormitorios.</p>
+                    </div>
+                </div>
+
+                <div class="pt-4 flex justify-center">
+                    <button onclick="navigateTo('simulador')" class="gradient-btn text-white font-bold text-sm px-8 py-3.5 rounded-full shadow-md">
+                        Probar estos 4 pasos en el Simulador
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- VISTA 5: PREGUNTAS FRECUENTES (EXCLUSIVO AL HACER CLIC)   -->
+        <!-- ========================================================= -->
+        <section id="view-faq" class="view-section max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-12 space-y-6">
+            <div class="bg-white p-8 sm:p-10 rounded-3xl border border-slate-100 card-shadow space-y-6">
+                <div class="space-y-2">
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-brand-blue">Centro de Ayuda</span>
+                    <h1 class="text-3xl font-black text-brand-navy">Preguntas Frecuentes</h1>
+                    <p class="text-xs sm:text-sm text-slate-500">Resolvemos tus principales dudas sobre el funcionamiento de WattQuest y el ahorro energético.</p>
+                </div>
+
+                <div class="space-y-4" id="faq-accordion">
+                    <div class="accordion-item open border border-slate-200 rounded-2xl overflow-hidden transition">
+                        <button onclick="toggleAccordion(this)" class="w-full p-5 text-left font-bold text-slate-800 text-sm flex justify-between items-center bg-slate-50 hover:bg-slate-100 transition">
+                            <span>¿Cómo calcula WattQuest el consumo en Soles (S/)?</span>
+                            <i class="fa-solid fa-chevron-down accordion-icon text-slate-400 transition-transform"></i>
+                        </button>
+                        <div class="accordion-content bg-white px-5 text-xs text-slate-600 leading-relaxed">
+                            <div class="py-4">
+                                El sistema toma la potencia en Watts registrada por cada equipo, la multiplica por las horas de uso diario y los días del ciclo para obtener los kilovatios-hora (kWh), aplica tu tarifa por kWh (por defecto S/ 0.68) y suma el recargo configurado en hora punta si corresponde.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="accordion-item border border-slate-200 rounded-2xl overflow-hidden transition">
+                        <button onclick="toggleAccordion(this)" class="w-full p-5 text-left font-bold text-slate-800 text-sm flex justify-between items-center bg-slate-50 hover:bg-slate-100 transition">
+                            <span>¿Qué es el Consumo Fantasma y cómo me ayuda a combatirlo?</span>
+                            <i class="fa-solid fa-chevron-down accordion-icon text-slate-400 transition-transform"></i>
+                        </button>
+                        <div class="accordion-content bg-white px-5 text-xs text-slate-600 leading-relaxed">
+                            <div class="py-4">
+                                Es la electricidad que consumen aparatos conectados pero apagados o en reposo (standby), como televisores, consolas, microondas o cargadores. Puede representar hasta el 12% de tu recibo mensual. Con WattQuest puedes detectarlos y cortar su alimentación con un clic.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="accordion-item border border-slate-200 rounded-2xl overflow-hidden transition">
+                        <button onclick="toggleAccordion(this)" class="w-full p-5 text-left font-bold text-slate-800 text-sm flex justify-between items-center bg-slate-50 hover:bg-slate-100 transition">
+                            <span>¿Es difícil instalar los sensores IoT en mi casa?</span>
+                            <i class="fa-solid fa-chevron-down accordion-icon text-slate-400 transition-transform"></i>
+                        </button>
+                        <div class="accordion-content bg-white px-5 text-xs text-slate-600 leading-relaxed">
+                            <div class="py-4">
+                                No requiere romper paredes ni conocimientos técnicos. Solo conectas el enchufe inteligente WattQuest al tomacorriente, enchufas tu electrodoméstico y lo vinculas a tu red Wi-Fi desde la plataforma.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="accordion-item border border-slate-200 rounded-2xl overflow-hidden transition">
+                        <button onclick="toggleAccordion(this)" class="w-full p-5 text-left font-bold text-slate-800 text-sm flex justify-between items-center bg-slate-50 hover:bg-slate-100 transition">
+                            <span>¿Puedo probar el sistema antes de adquirir el kit?</span>
+                            <i class="fa-solid fa-chevron-down accordion-icon text-slate-400 transition-transform"></i>
+                        </button>
+                        <div class="accordion-content bg-white px-5 text-xs text-slate-600 leading-relaxed">
+                            <div class="py-4">
+                                ¡Sí! Puedes usar nuestro <strong>Simulador Interactivo</strong> desde el menú superior para recrear los ambientes de tu propia vivienda, agregar tus artefactos reales y ver cuánto ahorrarías antes de solicitar tu kit.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-brand-navy text-white pt-10 pb-8 border-t border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-6 text-center md:text-left">
+            <div>
+                <div class="flex items-center justify-center md:justify-start space-x-2">
+                    <span class="font-extrabold text-lg text-white">Watt<span class="text-brand-cyan">Quest</span></span>
+                    <span class="text-xs bg-brand-blue/30 text-brand-cyan font-bold px-2 py-0.5 rounded-full">v3.1</span>
+                </div>
+                <p class="text-xs text-slate-400 mt-1">Energía Inteligente — Conoce tu energía, transforma tus hábitos.</p>
+            </div>
+            <div class="flex flex-wrap justify-center gap-5 text-xs font-semibold text-slate-400">
+                <button onclick="navigateTo('inicio')" class="hover:text-white transition">Inicio</button>
+                <button onclick="navigateTo('simulador')" class="hover:text-white transition">Simulador</button>
+                <button onclick="navigateTo('quienes')" class="hover:text-white transition">¿Quiénes Somos?</button>
+                <button onclick="navigateTo('deque')" class="hover:text-white transition">¿De qué Trata?</button>
+                <button onclick="navigateTo('faq')" class="hover:text-white transition">FAQ</button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- MODAL AGREGAR DISPOSITIVO PERSONALIZADO -->
+    <div id="modal-add-device" role="dialog" aria-modal="true" aria-labelledby="modal-add-device-title" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 space-y-4">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                <h3 id="modal-add-device-title" class="font-bold text-lg text-brand-navy"><i class="fa-solid fa-plug-circle-plus text-brand-blue mr-2"></i>Añadir equipo simulado</h3>
+                <button type="button" aria-label="Cerrar diálogo" onclick="closeModal('modal-add-device')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            
+            <form onsubmit="handleAddDevice(event)" class="space-y-3 text-xs">
+                <div>
+                    <label for="new-dev-name" class="block font-bold text-slate-500 uppercase mb-1">Nombre del Equipo</label>
+                    <input type="text" id="new-dev-name" maxlength="60" pattern=".*\S.*" placeholder="Ej. Terma Eléctrica, PC Gamer, Freidora" required class="w-full p-3 bg-slate-50 rounded-xl border border-slate-200 text-slate-800 font-semibold">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="new-dev-room" class="block font-bold text-slate-500 uppercase mb-1">Ambiente</label>
+                        <select id="new-dev-room" class="w-full p-3 bg-slate-50 rounded-xl border border-slate-200 text-slate-800 font-semibold">
+                            <option value="Cocina">Cocina</option>
+                            <option value="Sala">Sala</option>
+                            <option value="Dormitorio">Dormitorio</option>
+                            <option value="Oficina">Oficina</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="new-dev-watts" class="block font-bold text-slate-500 uppercase mb-1">Potencia (Watts)</label>
+                        <input type="number" id="new-dev-watts" min="1" max="5000" value="150" required class="w-full p-3 bg-slate-50 rounded-xl border border-slate-200 text-slate-800 font-semibold">
+                    </div>
+                </div>
+                <div>
+                    <label for="new-dev-hours" class="block font-bold text-slate-500 uppercase mb-1">Horas de uso al día (1 - 24h)</label>
+                    <input type="number" id="new-dev-hours" min="1" max="24" value="4" required class="w-full p-3 bg-slate-50 rounded-xl border border-slate-200 text-slate-800 font-semibold">
+                </div>
+                <div class="pt-2 flex space-x-3">
+                    <button type="button" onclick="closeModal('modal-add-device')" class="w-1/2 py-3 bg-slate-100 text-slate-600 font-bold rounded-xl">Cancelar</button>
+                    <button type="submit" class="w-1/2 py-3 gradient-btn text-white font-bold rounded-xl shadow-md">Añadir al Hogar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL SOLICITAR KIT IOT -->
+    <div id="modal-demo" role="dialog" aria-modal="true" aria-labelledby="modal-demo-title" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 space-y-4">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                <h3 id="modal-demo-title" class="font-bold text-lg text-brand-navy">Demostración de solicitud del kit</h3>
+                <button type="button" aria-label="Cerrar diálogo" onclick="closeModal('modal-demo')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form onsubmit="handleDemoSubmit(event)" class="space-y-3 text-xs">
+                <p>Usa datos ficticios. El formulario muestra una confirmación local.</p>
+                <div>
+                    <label for="demo-name" class="block font-bold text-slate-500 uppercase mb-1">Nombre Solicitante</label>
+                    <input type="text" id="demo-name" placeholder="Ingresa un nombre de prueba" required class="w-full p-3 bg-slate-50 rounded-xl border border-slate-200 text-slate-800 font-semibold">
+                </div>
+                <div>
+                    <label for="demo-email" class="block font-bold text-slate-500 uppercase mb-1">Correo Electrónico</label>
+                    <input type="email" id="demo-email" placeholder="correo@ejemplo.com" required class="w-full p-3 bg-slate-50 rounded-xl border border-slate-200 text-slate-800">
+                </div>
+                <div>
+                    <label for="demo-housing" class="block font-bold text-slate-500 uppercase mb-1">Tipo de Vivienda</label>
+                    <select id="demo-housing" class="w-full p-3 bg-slate-50 rounded-xl border border-slate-200 text-slate-800 font-semibold">
+                        <option>Departamento (1 - 2 dormitorios)</option>
+                        <option>Casa Familiar (3+ dormitorios)</option>
+                        <option>Oficina o Local Comercial</option>
+                    </select>
+                </div>
+                <div class="pt-2 flex space-x-3">
+                    <button type="button" onclick="closeModal('modal-demo')" class="w-1/2 py-3 bg-slate-100 text-slate-600 font-bold rounded-xl">Cancelar</button>
+                    <button type="submit" class="w-1/2 py-3 gradient-btn text-white font-bold rounded-xl shadow-md">Probar solicitud</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT DE NAVEGACIÓN SPA CON HISTORIAL + SIMULACIÓN INTERACTIVA -->
+    <script src="../js/main.js"></script>
+</body>
+</html>
